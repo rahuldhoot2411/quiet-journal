@@ -1,0 +1,1865 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="color-scheme" content="light dark" />
+<title>Quiet Journal — Private Daily Journal</title>
+<style>
+  :root{
+    --bg:#f5f7f6;
+    --panel:#ffffff;
+    --panel-2:#eef3f1;
+    --text:#1e2926;
+    --muted:#6f7d78;
+    --line:#dce4e0;
+    --accent:#4f7d70;
+    --accent-2:#3e665b;
+    --accent-soft:#dfece7;
+    --danger:#b85757;
+    --warning:#8b6a2e;
+    --shadow:0 14px 40px rgba(26,48,41,.08);
+    --radius:18px;
+    --radius-sm:12px;
+    --input:#fbfcfc;
+    --max:1180px;
+  }
+  [data-theme="dark"]{
+    --bg:#101615;
+    --panel:#18211f;
+    --panel-2:#202c29;
+    --text:#eaf0ed;
+    --muted:#9eaca7;
+    --line:#2d3a36;
+    --accent:#7eb2a2;
+    --accent-2:#9bcebd;
+    --accent-soft:#203b34;
+    --danger:#e58282;
+    --warning:#d1ae64;
+    --shadow:0 18px 50px rgba(0,0,0,.26);
+    --input:#131b19;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0;
+    min-height:100vh;
+    font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+    background:var(--bg);
+    color:var(--text);
+    line-height:1.5;
+  }
+  button,input,textarea,select{font:inherit}
+  button{cursor:pointer}
+  .hidden{display:none!important}
+  .muted{color:var(--muted)}
+  .tiny{font-size:.78rem}
+  .app-shell{min-height:100vh}
+  .container{width:min(calc(100% - 32px),var(--max));margin:0 auto}
+  .lock-screen{
+    min-height:100vh;
+    display:grid;
+    place-items:center;
+    padding:24px;
+    background:
+      radial-gradient(circle at 15% 10%, color-mix(in srgb, var(--accent-soft) 75%, transparent), transparent 36%),
+      radial-gradient(circle at 90% 85%, color-mix(in srgb, var(--accent-soft) 55%, transparent), transparent 38%),
+      var(--bg);
+  }
+  .lock-card{
+    width:min(460px,100%);
+    background:var(--panel);
+    border:1px solid var(--line);
+    border-radius:28px;
+    box-shadow:var(--shadow);
+    padding:34px;
+    animation:rise .35s ease both;
+  }
+  @keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+  .brand-mark{
+    width:46px;height:46px;border-radius:14px;
+    background:var(--accent-soft);color:var(--accent);
+    display:grid;place-items:center;font-weight:800;font-size:20px;
+    margin-bottom:22px;
+  }
+  h1,h2,h3{line-height:1.2;margin:0 0 10px}
+  h1{font-size:clamp(1.65rem,4vw,2.1rem)}
+  h2{font-size:1.35rem}
+  h3{font-size:1.02rem}
+  p{margin:0 0 12px}
+  .subtle{font-size:.92rem;color:var(--muted)}
+  .form-grid{display:grid;gap:15px}
+  label{font-size:.86rem;font-weight:650;display:block;margin-bottom:7px}
+  input,textarea,select{
+    width:100%;
+    color:var(--text);
+    background:var(--input);
+    border:1px solid var(--line);
+    border-radius:12px;
+    padding:11px 13px;
+    outline:none;
+    transition:border-color .18s ease,box-shadow .18s ease,background .18s ease;
+  }
+  input:focus,textarea:focus,select:focus{
+    border-color:var(--accent);
+    box-shadow:0 0 0 4px color-mix(in srgb, var(--accent) 12%, transparent);
+  }
+  textarea{resize:vertical;min-height:130px}
+  .short-area{min-height:110px}
+  .btn-row{display:flex;gap:10px;flex-wrap:wrap}
+  .btn{
+    border:1px solid var(--line);
+    background:var(--panel);
+    color:var(--text);
+    border-radius:12px;
+    padding:10px 14px;
+    font-weight:700;
+    transition:transform .15s ease,background .15s ease,border-color .15s ease;
+  }
+  .btn:hover{transform:translateY(-1px);border-color:var(--accent)}
+  .btn.primary{background:var(--accent);color:white;border-color:var(--accent)}
+  .btn.primary:hover{background:var(--accent-2)}
+  .btn.ghost{background:transparent}
+  .btn.danger{color:var(--danger)}
+  .btn.small{padding:8px 11px;font-size:.88rem}
+  .btn:disabled{opacity:.55;cursor:not-allowed;transform:none}
+  .warning{
+    margin-top:18px;
+    padding:12px 13px;
+    border-left:3px solid var(--warning);
+    background:color-mix(in srgb, var(--warning) 8%, var(--panel));
+    color:var(--text);
+    border-radius:10px;
+    font-size:.84rem;
+  }
+  .app{display:none}
+  .app.ready{display:block}
+  header.topbar{
+    position:sticky;top:0;z-index:20;
+    backdrop-filter:blur(16px);
+    background:color-mix(in srgb,var(--bg) 88%,transparent);
+    border-bottom:1px solid color-mix(in srgb,var(--line) 80%,transparent);
+  }
+  .topbar-inner{
+    min-height:72px;
+    display:flex;align-items:center;justify-content:space-between;gap:18px;
+  }
+  .brand{
+    display:flex;align-items:center;gap:10px;
+    min-width:180px;
+  }
+  .brand .dot{width:11px;height:11px;border-radius:50%;background:var(--accent)}
+  .brand strong{font-size:1rem}
+  nav{display:flex;gap:4px;flex:1;justify-content:center}
+  .nav-btn{
+    border:1px solid transparent;
+    background:transparent;color:var(--muted);
+    padding:9px 12px;border-radius:10px;font-weight:650;
+    transition:.18s ease;
+  }
+  .nav-btn:hover,.nav-btn.active{background:var(--accent-soft);color:var(--text)}
+  .top-actions{display:flex;align-items:center;gap:8px;min-width:180px;justify-content:flex-end}
+  .icon-btn{
+    width:39px;height:39px;border-radius:11px;border:1px solid var(--line);
+    background:var(--panel);color:var(--text);
+  }
+  main{padding:28px 0 54px}
+  .page{display:none;animation:pageIn .25s ease both}
+  .page.active{display:block}
+  @keyframes pageIn{from{opacity:0;transform:translateY(3px)}to{opacity:1;transform:none}}
+  .page-head{
+    display:flex;align-items:flex-end;justify-content:space-between;gap:18px;margin-bottom:20px
+  }
+  .page-head p{color:var(--muted);margin:0}
+  .grid-2{display:grid;grid-template-columns:1.35fr .85fr;gap:18px}
+  .grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+  .card{
+    background:var(--panel);
+    border:1px solid var(--line);
+    border-radius:var(--radius);
+    box-shadow:0 8px 26px rgba(18,35,30,.035);
+    padding:20px;
+  }
+  .card + .card{margin-top:16px}
+  .card-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}
+  .meta-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .pill{
+    display:inline-flex;align-items:center;gap:5px;
+    border:1px solid var(--line);
+    background:var(--panel-2);
+    border-radius:999px;padding:4px 8px;font-size:.76rem;color:var(--muted)
+  }
+  .pill.accent{background:var(--accent-soft);color:var(--text);border-color:transparent}
+  .mood-row{display:flex;gap:8px}
+  .mood-btn{
+    width:46px;height:42px;
+    border:1px solid var(--line);border-radius:12px;background:var(--input);color:var(--muted);font-weight:800;
+  }
+  .mood-btn.selected{background:var(--accent-soft);color:var(--text);border-color:var(--accent)}
+  .field-grid{display:grid;grid-template-columns:1fr 1fr;gap:15px}
+  .field-grid.wide-first{grid-template-columns:1fr 1fr 1fr}
+  .field-grid.wide-first .wide{grid-column:span 2}
+  .save-bar{
+    display:flex;align-items:center;justify-content:space-between;gap:15px;
+    margin-top:16px;padding-top:15px;border-top:1px solid var(--line)
+  }
+  .status-dot{width:8px;height:8px;border-radius:50%;background:var(--accent);display:inline-block}
+  .empty{
+    text-align:center;padding:34px 18px;border:1px dashed var(--line);border-radius:14px;color:var(--muted)
+  }
+  .list{display:grid;gap:11px}
+  .entry-item{
+    border:1px solid var(--line);border-radius:14px;padding:14px 15px;background:var(--panel);
+    transition:transform .15s ease,border-color .15s ease;
+  }
+  .entry-item:hover{transform:translateY(-1px);border-color:var(--accent)}
+  .entry-top{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}
+  .entry-date{font-weight:800}
+  .entry-preview{color:var(--muted);font-size:.88rem;margin:7px 0}
+  .calendar{
+    overflow:hidden;border:1px solid var(--line);border-radius:15px
+  }
+  .cal-head,.cal-grid{display:grid;grid-template-columns:repeat(7,1fr)}
+  .cal-head div{
+    padding:10px 8px;text-align:center;font-size:.75rem;color:var(--muted);background:var(--panel-2)
+  }
+  .cal-cell{
+    min-height:76px;padding:8px;border-top:1px solid var(--line);border-right:1px solid var(--line);
+    background:var(--panel);position:relative;
+  }
+  .cal-cell:nth-child(7n){border-right:0}
+  .cal-cell button{
+    border:0;background:transparent;color:var(--text);padding:2px 4px;border-radius:8px;font-weight:700;
+  }
+  .cal-cell button:hover{background:var(--accent-soft)}
+  .cal-cell.other{opacity:.42}
+  .cal-cell.today .day-num{box-shadow:inset 0 -2px 0 var(--accent)}
+  .entry-dot{
+    position:absolute;left:9px;bottom:9px;width:6px;height:6px;border-radius:50%;background:var(--accent)
+  }
+  .filters{display:grid;grid-template-columns:2fr 1fr 1fr 1fr 1fr;gap:10px}
+  .filters .full{grid-column:span 2}
+  .toolbar{display:flex;gap:9px;flex-wrap:wrap;align-items:center}
+  .segmented{display:inline-flex;border:1px solid var(--line);padding:3px;border-radius:11px;background:var(--panel)}
+  .segmented button{border:0;background:transparent;color:var(--muted);padding:7px 10px;border-radius:8px;font-weight:700}
+  .segmented button.active{background:var(--accent-soft);color:var(--text)}
+  .goal-list{display:grid;gap:12px}
+  .goal-card{padding:15px;border:1px solid var(--line);border-radius:14px}
+  .goal-bar{height:8px;border-radius:999px;background:var(--panel-2);overflow:hidden;margin:12px 0 8px}
+  .goal-bar > div{height:100%;background:var(--accent);border-radius:999px}
+  .goal-actions{display:flex;gap:8px;align-items:center;justify-content:flex-end}
+  .metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px}
+  .metric .value{font-size:1.65rem;font-weight:850;margin-top:2px}
+  .metric .label{font-size:.79rem;color:var(--muted)}
+  .chart-wrap{height:260px}
+  canvas{width:100%;height:100%;display:block}
+  .learn-list{margin:0;padding-left:19px}
+  .learn-list li{margin:7px 0}
+  .summary{
+    background:linear-gradient(135deg,var(--accent-soft),var(--panel));
+    border:1px solid color-mix(in srgb,var(--accent) 20%,var(--line));
+  }
+  .summary-body{white-space:pre-wrap;line-height:1.75}
+  .setting-row{
+    display:flex;align-items:center;justify-content:space-between;gap:18px;padding:14px 0;border-bottom:1px solid var(--line)
+  }
+  .setting-row:last-child{border-bottom:0}
+  .switch{position:relative;width:48px;height:28px}
+  .switch input{opacity:0;width:0;height:0}
+  .slider{position:absolute;inset:0;background:var(--panel-2);border:1px solid var(--line);border-radius:999px;transition:.2s}
+  .slider:before{content:"";position:absolute;width:20px;height:20px;left:3px;top:3px;background:var(--panel);border-radius:50%;box-shadow:0 2px 5px rgba(0,0,0,.15);transition:.2s}
+  .switch input:checked + .slider{background:var(--accent);border-color:var(--accent)}
+  .switch input:checked + .slider:before{transform:translateX(20px)}
+  dialog{
+    width:min(470px,calc(100% - 24px));border:1px solid var(--line);border-radius:20px;background:var(--panel);color:var(--text);box-shadow:var(--shadow);padding:0
+  }
+  dialog::backdrop{background:rgba(8,17,14,.45);backdrop-filter:blur(3px)}
+  .dialog-body{padding:22px}
+  .toast{
+    position:fixed;right:18px;bottom:18px;z-index:50;
+    background:var(--text);color:var(--bg);padding:11px 14px;border-radius:11px;
+    opacity:0;transform:translateY(8px);pointer-events:none;transition:.2s ease;font-size:.88rem
+  }
+  .toast.show{opacity:1;transform:none}
+  .lock-chip{font-size:.78rem;color:var(--muted)}
+  .danger-zone{border:1px solid color-mix(in srgb,var(--danger) 30%,var(--line));background:color-mix(in srgb,var(--danger) 4%,var(--panel))}
+  .print-only{display:none}
+  @media (max-width:900px){
+    .grid-2,.field-grid,.field-grid.wide-first{grid-template-columns:1fr}
+    .field-grid.wide-first .wide{grid-column:auto}
+    nav{justify-content:flex-start;overflow:auto}
+    .brand,.top-actions{min-width:auto}
+    .metrics{grid-template-columns:repeat(2,1fr)}
+    .filters{grid-template-columns:1fr 1fr}
+    .filters .full{grid-column:span 2}
+  }
+  @media (max-width:680px){
+    .container{width:min(calc(100% - 20px),var(--max))}
+    .topbar-inner{flex-wrap:wrap;padding:10px 0}
+    nav{order:3;width:100%;padding-bottom:2px}
+    .page-head{align-items:flex-start;flex-direction:column}
+    .card{padding:16px}
+    .metrics{grid-template-columns:1fr 1fr}
+    .cal-cell{min-height:58px;padding:5px}
+    .cal-head div{padding:8px 3px}
+    .entry-top{flex-direction:column}
+    .lock-card{padding:25px}
+    .filters{grid-template-columns:1fr}
+    .filters .full{grid-column:auto}
+  }
+  @media print{
+    body{background:white!important;color:black!important}
+    .no-print, header.topbar, .page:not(#recapPage){display:none!important}
+    .app.ready{display:block!important}
+    #recapPage{display:block!important}
+    #recapPage .print-only{display:block}
+    .card,.summary{box-shadow:none!important;border:1px solid #ccc!important}
+    .container{width:100%;max-width:none}
+  }
+</style>
+</head>
+<body>
+<div id="lockScreen" class="lock-screen">
+  <div class="lock-card">
+    <div class="brand-mark">Q</div>
+
+    <section id="setupView">
+      <h1>Set up your private journal</h1>
+      <p class="subtle">Create the password that will protect everything stored by this journal on this device.</p>
+      <form id="setupForm" class="form-grid" style="margin-top:22px">
+        <div>
+          <label for="setupPassword">Create password</label>
+          <input id="setupPassword" type="password" autocomplete="new-password" minlength="8" required />
+        </div>
+        <div>
+          <label for="setupConfirm">Confirm password</label>
+          <input id="setupConfirm" type="password" autocomplete="new-password" minlength="8" required />
+        </div>
+        <button class="btn primary" type="submit">Create secure journal</button>
+      </form>
+      <div class="warning">
+        <strong>Important:</strong> This app cannot recover a forgotten password. Keep a secure copy of your password.
+      </div>
+      <div style="margin-top:14px">
+        <button id="setupImportBtn" class="btn ghost small" type="button">Import an encrypted backup</button>
+      </div>
+    </section>
+
+    <section id="unlockView" class="hidden">
+      <h1>Welcome back</h1>
+      <p class="subtle">Your journal is locked. Enter your password to decrypt your entries.</p>
+      <form id="unlockForm" class="form-grid" style="margin-top:22px">
+        <div>
+          <label for="unlockPassword">Password</label>
+          <input id="unlockPassword" type="password" autocomplete="current-password" required />
+        </div>
+        <button class="btn primary" type="submit">Unlock journal</button>
+      </form>
+      <div class="warning">
+        Forgotten passwords cannot be recovered. An encrypted backup also requires the same password.
+      </div>
+      <div style="margin-top:14px">
+        <button id="unlockImportBtn" class="btn ghost small" type="button">Import an encrypted backup</button>
+      </div>
+    </section>
+  </div>
+</div>
+
+<div id="app" class="app">
+  <header class="topbar no-print">
+    <div class="container topbar-inner">
+      <div class="brand"><span class="dot"></span><strong>Quiet Journal</strong></div>
+      <nav aria-label="Primary">
+        <button class="nav-btn active" data-page="today">Today</button>
+        <button class="nav-btn" data-page="entries">All Entries</button>
+        <button class="nav-btn" data-page="goals">Goals</button>
+        <button class="nav-btn" data-page="recap">Recap</button>
+        <button class="nav-btn" data-page="settings">Settings</button>
+      </nav>
+      <div class="top-actions">
+        <span id="lockCountdown" class="lock-chip">Locked in 5:00</span>
+        <button id="themeQuickToggle" class="icon-btn" title="Toggle light/dark mode" aria-label="Toggle light/dark mode">◐</button>
+        <button id="lockNowBtn" class="btn small">Lock now</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <div class="container">
+      <section id="todayPage" class="page active">
+        <div class="page-head">
+          <div>
+            <h1>Today</h1>
+            <p>One minute to capture what mattered, what you learned, and what comes next.</p>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-head">
+              <h2>Daily entry</h2>
+              <span id="entryState" class="pill">New entry</span>
+            </div>
+
+            <div class="field-grid">
+              <div>
+                <label for="entryDate">Date</label>
+                <input id="entryDate" type="date" />
+              </div>
+              <div>
+                <label>Mood</label>
+                <div id="moodRow" class="mood-row">
+                  <button type="button" class="mood-btn" data-mood="1">1</button>
+                  <button type="button" class="mood-btn" data-mood="2">2</button>
+                  <button type="button" class="mood-btn" data-mood="3">3</button>
+                  <button type="button" class="mood-btn" data-mood="4">4</button>
+                  <button type="button" class="mood-btn" data-mood="5">5</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="form-grid" style="margin-top:15px">
+              <div>
+                <label for="happened">What happened today</label>
+                <textarea id="happened" class="short-area" placeholder="Key events, wins, problems, people, moments…"></textarea>
+              </div>
+              <div>
+                <label for="learned">What I learned</label>
+                <textarea id="learned" class="short-area" placeholder="A lesson, insight, fact, skill, or realization…"></textarea>
+              </div>
+              <div>
+                <label for="plan">Plan for tomorrow</label>
+                <textarea id="plan" class="short-area" placeholder="The one or two things that matter most tomorrow…"></textarea>
+              </div>
+              <div>
+                <label for="tags">Tags <span class="muted">(optional, comma-separated)</span></label>
+                <input id="tags" type="text" placeholder="study, fitness, work" />
+              </div>
+              <div>
+                <label for="goalLinks">Link to goal(s) <span class="muted">(optional)</span></label>
+                <select id="goalLinks" multiple size="4"></select>
+              </div>
+            </div>
+
+            <div class="save-bar">
+              <div id="draftStatus" class="subtle"><span class="status-dot"></span> Ready</div>
+              <div class="btn-row">
+                <button id="clearFormBtn" class="btn ghost" type="button">Clear</button>
+                <button id="saveEntryBtn" class="btn primary" type="button">Save entry</button>
+              </div>
+            </div>
+          </div>
+
+          <div>
+            <div class="card">
+              <div class="card-head"><h2>Today at a glance</h2><span class="pill accent">Private</span></div>
+              <div class="grid-3">
+                <div><div class="tiny muted">Entries</div><strong id="statEntries">0</strong></div>
+                <div><div class="tiny muted">Streak</div><strong id="statStreak">0 days</strong></div>
+                <div><div class="tiny muted">Avg mood</div><strong id="statMood">—</strong></div>
+              </div>
+            </div>
+            <div class="card">
+              <div class="card-head"><h2>Quick prompt</h2></div>
+              <p id="dailyPrompt" style="font-size:1.03rem"></p>
+              <button id="usePromptBtn" class="btn small ghost" type="button">Use this prompt in “learned”</button>
+            </div>
+            <div class="card">
+              <div class="card-head"><h2>Privacy note</h2></div>
+              <p class="subtle">Entries are encrypted before they are written to IndexedDB. The password and decrypted journal stay only in memory while the app is unlocked.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="entriesPage" class="page">
+        <div class="page-head">
+          <div>
+            <h1>All Entries</h1>
+            <p>Browse your journal as a calendar or a searchable list.</p>
+          </div>
+          <div class="segmented" role="tablist">
+            <button id="calendarViewBtn" class="active" type="button">Calendar</button>
+            <button id="listViewBtn" type="button">List</button>
+          </div>
+        </div>
+
+        <div id="calendarMode">
+          <div class="card">
+            <div class="card-head">
+              <h2 id="calendarTitle">Month</h2>
+              <div class="toolbar">
+                <button id="prevMonthBtn" class="btn small" type="button">←</button>
+                <button id="todayMonthBtn" class="btn small" type="button">Today</button>
+                <button id="nextMonthBtn" class="btn small" type="button">→</button>
+              </div>
+            </div>
+            <div id="calendar" class="calendar"></div>
+          </div>
+        </div>
+
+        <div id="listMode" class="hidden">
+          <div class="card">
+            <div class="filters">
+              <div class="full">
+                <label for="searchInput">Keyword</label>
+                <input id="searchInput" type="search" placeholder="Search what happened, learned, plans, or tags…" />
+              </div>
+              <div>
+                <label for="tagFilter">Tag</label>
+                <input id="tagFilter" type="text" placeholder="e.g. study" />
+              </div>
+              <div>
+                <label for="moodFilter">Mood</label>
+                <select id="moodFilter">
+                  <option value="">Any mood</option>
+                  <option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option>
+                </select>
+              </div>
+              <div>
+                <label for="fromDate">From</label>
+                <input id="fromDate" type="date" />
+              </div>
+              <div>
+                <label for="toDate">To</label>
+                <input id="toDate" type="date" />
+              </div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-head"><h2>Entries</h2><span id="resultCount" class="pill">0</span></div>
+            <div id="entriesList" class="list"></div>
+          </div>
+        </div>
+      </section>
+
+      <section id="goalsPage" class="page">
+        <div class="page-head">
+          <div>
+            <h1>Goals</h1>
+            <p>Keep longer-term goals visible and connect daily entries to them.</p>
+          </div>
+          <button id="newGoalBtn" class="btn primary" type="button">+ Add goal</button>
+        </div>
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-head"><h2>Your goals</h2><span id="goalCount" class="pill">0</span></div>
+            <div id="goalsList" class="goal-list"></div>
+          </div>
+          <div class="card">
+            <div class="card-head"><h2>Goal snapshot</h2></div>
+            <div id="goalSnapshot" class="empty">Add a goal to start tracking progress.</div>
+          </div>
+        </div>
+      </section>
+
+      <section id="recapPage" class="page">
+        <div class="page-head no-print">
+          <div>
+            <h1>Recap</h1>
+            <p>See patterns across a month, year, custom period, or week.</p>
+          </div>
+          <div class="toolbar">
+            <button id="printRecapBtn" class="btn" type="button">Print / Save as PDF</button>
+          </div>
+        </div>
+
+        <div class="card no-print">
+          <div class="toolbar">
+            <div style="min-width:160px">
+              <label for="recapPeriod">Period</label>
+              <select id="recapPeriod">
+                <option value="monthly">Monthly</option>
+                <option value="yearly">Yearly</option>
+                <option value="custom">Custom range</option>
+              </select>
+            </div>
+            <div id="recapMonthWrap" style="min-width:160px">
+              <label for="recapMonth">Month</label>
+              <input id="recapMonth" type="month" />
+            </div>
+            <div id="recapYearWrap" class="hidden" style="min-width:150px">
+              <label for="recapYear">Year</label>
+              <input id="recapYear" type="number" min="2000" max="2100" />
+            </div>
+            <div id="recapCustomWrap" class="hidden" style="display:flex;gap:10px;flex-wrap:wrap">
+              <div><label for="recapFrom">From</label><input id="recapFrom" type="date" /></div>
+              <div><label for="recapTo">To</label><input id="recapTo" type="date" /></div>
+            </div>
+            <button id="generateSummaryBtn" class="btn primary" type="button">Generate summary</button>
+          </div>
+        </div>
+
+        <div id="recapContent">
+          <div class="metrics">
+            <div class="card metric"><div class="label">Entries</div><div id="recapEntries" class="value">0</div></div>
+            <div class="card metric"><div class="label">Longest streak</div><div id="recapStreak" class="value">0</div></div>
+            <div class="card metric"><div class="label">Average mood</div><div id="recapMood" class="value">—</div></div>
+            <div class="card metric"><div class="label">Active goals</div><div id="recapGoals" class="value">0</div></div>
+          </div>
+
+          <div class="grid-2">
+            <div class="card">
+              <div class="card-head"><h2>Mood trend</h2><span id="recapRangeLabel" class="pill">Period</span></div>
+              <div class="chart-wrap"><canvas id="moodChart"></canvas></div>
+            </div>
+            <div class="card">
+              <div class="card-head"><h2>Most-used tags</h2></div>
+              <div id="tagStats" class="list"></div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-head"><h2>Goals progress</h2></div>
+            <div id="recapGoalProgress" class="goal-list"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-head"><h2>Everything I learned</h2></div>
+            <ul id="learnedList" class="learn-list"></ul>
+          </div>
+
+          <div class="card summary">
+            <div class="card-head"><h2>Generated summary</h2><span class="pill accent">Rule-based</span></div>
+            <div id="summaryBody" class="summary-body muted">Choose a period and generate a summary.</div>
+          </div>
+
+          <div class="card no-print">
+            <div class="card-head"><h2>Weekly review</h2><span id="weekLabel" class="pill">Week</span></div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:15px">
+              <div>
+                <label for="reviewWeek">Week containing</label>
+                <input id="reviewWeek" type="date" />
+              </div>
+              <div></div>
+              <div>
+                <label for="workingReview">What’s working?</label>
+                <textarea id="workingReview" class="short-area" placeholder="What should you keep doing?"></textarea>
+              </div>
+              <div>
+                <label for="changeReview">What to change?</label>
+                <textarea id="changeReview" class="short-area" placeholder="What should you adjust next week?"></textarea>
+              </div>
+            </div>
+            <div class="save-bar">
+              <div id="weeklySaveStatus" class="subtle">Auto-saves securely after you pause typing.</div>
+              <button id="saveWeeklyBtn" class="btn primary" type="button">Save weekly review</button>
+            </div>
+          </div>
+
+          <div class="print-only muted tiny" style="margin-top:14px">Private journal recap. Generated locally in this browser.</div>
+        </div>
+      </section>
+
+      <section id="settingsPage" class="page">
+        <div class="page-head">
+          <div>
+            <h1>Settings</h1>
+            <p>Security, appearance, and encrypted data portability.</p>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="setting-row">
+            <div>
+              <strong>Dark mode</strong>
+              <div class="subtle">Change the journal's appearance. This preference is kept locally.</div>
+            </div>
+            <label class="switch">
+              <input id="themeSwitch" type="checkbox" />
+              <span class="slider"></span>
+            </label>
+          </div>
+          <div class="setting-row">
+            <div>
+              <strong>Automatic lock</strong>
+              <div class="subtle">The app locks after 5 minutes without activity.</div>
+            </div>
+            <span class="pill accent">5 minutes</span>
+          </div>
+          <div class="setting-row">
+            <div>
+              <strong>Change password</strong>
+              <div class="subtle">Re-encrypts the complete journal under a new password.</div>
+            </div>
+            <button id="changePasswordBtn" class="btn" type="button">Change password</button>
+          </div>
+          <div class="setting-row">
+            <div>
+              <strong>Encrypted backup</strong>
+              <div class="subtle">Export a backup you can import after clearing browser storage or moving devices.</div>
+            </div>
+            <div class="btn-row">
+              <button id="exportBackupBtn" class="btn" type="button">Export</button>
+              <button id="importBackupBtn" class="btn" type="button">Import</button>
+            </div>
+          </div>
+          <div class="setting-row">
+            <div>
+              <strong>Lock now</strong>
+              <div class="subtle">Remove the decryption key from memory immediately.</div>
+            </div>
+            <button id="settingsLockBtn" class="btn" type="button">Lock</button>
+          </div>
+        </div>
+
+        <div class="card danger-zone">
+          <h3>Password recovery warning</h3>
+          <p class="subtle">There is intentionally no password reset path. Losing the password means the encrypted journal cannot be decrypted.</p>
+        </div>
+      </section>
+    </div>
+  </main>
+</div>
+
+<input id="backupFileInput" class="hidden" type="file" accept=".json,application/json" />
+
+<dialog id="goalDialog">
+  <form method="dialog" class="dialog-body" id="goalForm">
+    <h2 id="goalDialogTitle">Add goal</h2>
+    <p class="subtle">Goals are stored inside the encrypted journal.</p>
+    <input id="goalId" type="hidden" />
+    <div class="form-grid" style="margin-top:15px">
+      <div><label for="goalTitle">Title</label><input id="goalTitle" required maxlength="120" placeholder="Finish a course, train 4x/week…" /></div>
+      <div><label for="goalDeadline">Deadline</label><input id="goalDeadline" type="date" /></div>
+      <div>
+        <label for="goalStatus">Status</label>
+        <select id="goalStatus"><option>not started</option><option>in progress</option><option>done</option></select>
+      </div>
+    </div>
+    <div class="btn-row" style="justify-content:flex-end;margin-top:18px">
+      <button class="btn" value="cancel" type="submit">Cancel</button>
+      <button id="saveGoalBtn" class="btn primary" value="default" type="submit">Save goal</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="passwordDialog">
+  <form method="dialog" class="dialog-body" id="passwordForm">
+    <h2>Change password</h2>
+    <p class="subtle">Your journal will be fully decrypted in memory, then encrypted again with a new salt and password.</p>
+    <div class="form-grid" style="margin-top:15px">
+      <div><label for="newPassword">New password</label><input id="newPassword" type="password" minlength="8" autocomplete="new-password" required /></div>
+      <div><label for="newPasswordConfirm">Confirm new password</label><input id="newPasswordConfirm" type="password" minlength="8" autocomplete="new-password" required /></div>
+    </div>
+    <div class="warning">Your old password is not stored and cannot be recovered.</div>
+    <div class="btn-row" style="justify-content:flex-end;margin-top:18px">
+      <button class="btn" value="cancel" type="submit">Cancel</button>
+      <button id="confirmChangePasswordBtn" class="btn primary" value="default" type="submit">Change password</button>
+    </div>
+  </form>
+</dialog>
+
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+<script>
+(() => {
+  "use strict";
+
+  const DB_NAME = "quiet-journal-db";
+  const STORE = "kv";
+  const DB_VERSION = 1;
+  const APP_VERSION = 1;
+  const PBKDF2_ITERATIONS = 600000;
+  const AUTO_LOCK_MS = 5 * 60 * 1000;
+
+  let db = null;
+  let unlockedKey = null;
+  let state = null;
+  let activePage = "today";
+  let selectedDate = localDateString(new Date());
+  let selectedMood = null;
+  let calendarMonth = new Date(new Date().getFullYear(), new Date().getMonth(), 1);
+  let recapPeriod = null;
+  let draftTimer = null;
+  let idleTimer = null;
+  let idleTicker = null;
+  let lastActivity = Date.now();
+
+  const $ = (id) => document.getElementById(id);
+
+  function localDateString(d){
+    const y = d.getFullYear();
+    const m = String(d.getMonth()+1).padStart(2,"0");
+    const day = String(d.getDate()).padStart(2,"0");
+    return `${y}-${m}-${day}`;
+  }
+  function parseLocalDate(s){
+    const [y,m,d] = s.split("-").map(Number);
+    return new Date(y,m-1,d);
+  }
+  function addDays(date, n){
+    const d = new Date(date);
+    d.setDate(d.getDate()+n);
+    return d;
+  }
+  function startOfWeek(date){
+    const d = new Date(date);
+    const day = d.getDay();
+    const delta = day === 0 ? -6 : 1 - day;
+    d.setDate(d.getDate()+delta);
+    d.setHours(0,0,0,0);
+    return d;
+  }
+  function escapeHtml(s){
+    return String(s ?? "").replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'}[c]));
+  }
+  function fmtDate(s, opts={year:"numeric",month:"short",day:"numeric"}){
+    if(!s) return "—";
+    return parseLocalDate(s).toLocaleDateString(undefined, opts);
+  }
+  function fmtDateTime(iso){
+    if(!iso) return "—";
+    return new Date(iso).toLocaleString();
+  }
+  function uid(prefix="id"){
+    return `${prefix}_${Date.now().toString(36)}_${crypto.getRandomValues(new Uint32Array(1))[0].toString(36)}`;
+  }
+  function normalizeText(s){ return String(s || "").trim(); }
+  function tagsFromInput(s){
+    return [...new Set(String(s||"").split(",").map(x=>x.trim().toLowerCase()).filter(Boolean))].slice(0,20);
+  }
+  function tagsToInput(tags){ return (tags||[]).join(", "); }
+  function defaultState(){
+    return {
+      version: APP_VERSION,
+      settings: { theme:"light" },
+      entries: {},
+      drafts: {},
+      goals: [],
+      weeklyReviews: {}
+    };
+  }
+
+  function showToast(msg, ms=2600){
+    const el = $("toast");
+    el.textContent = msg;
+    el.classList.add("show");
+    clearTimeout(showToast._t);
+    showToast._t = setTimeout(() => el.classList.remove("show"), ms);
+  }
+
+  function themeName(){
+    return state?.settings?.theme || localStorage.getItem("quiet-journal-theme") || "light";
+  }
+  function applyTheme(){
+    const theme = themeName();
+    document.documentElement.setAttribute("data-theme", theme);
+    localStorage.setItem("quiet-journal-theme", theme);
+    $("themeSwitch").checked = theme === "dark";
+  }
+  function toggleTheme(){
+    if(!state) return;
+    state.settings.theme = themeName() === "dark" ? "light" : "dark";
+    applyTheme();
+    scheduleEncryptedSave();
+  }
+
+  function openDb(){
+    return new Promise((resolve,reject)=>{
+      const req = indexedDB.open(DB_NAME, DB_VERSION);
+      req.onupgradeneeded = () => {
+        const database = req.result;
+        if(!database.objectStoreNames.contains(STORE)) database.createObjectStore(STORE);
+      };
+      req.onsuccess = () => resolve(req.result);
+      req.onerror = () => reject(req.error);
+    });
+  }
+  function dbGet(key){
+    return new Promise((resolve,reject)=>{
+      const tx = db.transaction(STORE,"readonly");
+      const req = tx.objectStore(STORE).get(key);
+      req.onsuccess = () => resolve(req.result);
+      req.onerror = () => reject(req.error);
+    });
+  }
+  function dbPut(key,value){
+    return new Promise((resolve,reject)=>{
+      const tx = db.transaction(STORE,"readwrite");
+      tx.objectStore(STORE).put(value,key);
+      tx.oncomplete = () => resolve();
+      tx.onerror = () => reject(tx.error);
+      tx.onabort = () => reject(tx.error);
+    });
+  }
+  function dbPutMany(pairs){
+    return new Promise((resolve,reject)=>{
+      const tx = db.transaction(STORE,"readwrite");
+      const store = tx.objectStore(STORE);
+      pairs.forEach(([k,v])=>store.put(v,k));
+      tx.oncomplete = () => resolve();
+      tx.onerror = () => reject(tx.error);
+      tx.onabort = () => reject(tx.error);
+    });
+  }
+
+  const te = new TextEncoder();
+  const td = new TextDecoder();
+
+  function bytesToB64(bytes){
+    let binary = "";
+    const chunk = 0x8000;
+    for(let i=0;i<bytes.length;i+=chunk){
+      binary += String.fromCharCode(...bytes.subarray(i,i+chunk));
+    }
+    return btoa(binary);
+  }
+  function b64ToBytes(b64){
+    const binary = atob(b64);
+    const out = new Uint8Array(binary.length);
+    for(let i=0;i<binary.length;i++) out[i] = binary.charCodeAt(i);
+    return out;
+  }
+  function utf8(bytes){ return td.decode(bytes); }
+
+  async function deriveKey(password, saltB64, iterations=PBKDF2_ITERATIONS){
+    const salt = b64ToBytes(saltB64);
+    const material = await crypto.subtle.importKey("raw", te.encode(password), "PBKDF2", false, ["deriveKey"]);
+    return crypto.subtle.deriveKey(
+      {name:"PBKDF2", salt, iterations, hash:"SHA-256"},
+      material,
+      {name:"AES-GCM", length:256},
+      false,
+      ["encrypt","decrypt"]
+    );
+  }
+  async function encryptJson(key, value){
+    const iv = crypto.getRandomValues(new Uint8Array(12));
+    const plaintext = te.encode(JSON.stringify(value));
+    const cipher = await crypto.subtle.encrypt({name:"AES-GCM",iv}, key, plaintext);
+    return {iv:bytesToB64(iv), ciphertext:bytesToB64(new Uint8Array(cipher))};
+  }
+  async function decryptJson(key, record){
+    const iv = b64ToBytes(record.iv);
+    const cipher = b64ToBytes(record.ciphertext);
+    const plain = await crypto.subtle.decrypt({name:"AES-GCM",iv}, key, cipher);
+    return JSON.parse(utf8(new Uint8Array(plain)));
+  }
+
+  async function makeMeta(key){
+    const salt = crypto.getRandomValues(new Uint8Array(16));
+    const saltB64 = bytesToB64(salt);
+    const newKey = key || await deriveKey(setupPasswordValue(), saltB64, PBKDF2_ITERATIONS);
+    const verifier = await encryptJson(newKey, {ok:"quiet-journal-password-v1"});
+    return {
+      version: APP_VERSION,
+      algorithm: "AES-256-GCM",
+      kdf: "PBKDF2-SHA-256",
+      iterations: PBKDF2_ITERATIONS,
+      salt: saltB64,
+      verifierIv: verifier.iv,
+      verifierCiphertext: verifier.ciphertext
+    };
+  }
+  function setupPasswordValue(){ return $("setupPassword").value; }
+
+  async function verifyAndDecrypt(meta, password){
+    const key = await deriveKey(password, meta.salt, meta.iterations);
+    try{
+      const check = await decryptJson(key, {iv:meta.verifierIv,ciphertext:meta.verifierCiphertext});
+      if(check?.ok !== "quiet-journal-password-v1") throw new Error("Bad verifier");
+      return key;
+    }catch{
+      throw new Error("Incorrect password.");
+    }
+  }
+
+  async function saveEncryptedState(){
+    if(!unlockedKey || !state) return;
+    const dataRecord = await encryptJson(unlockedKey, state);
+    await dbPut("data", {version:APP_VERSION, savedAt:new Date().toISOString(), ...dataRecord});
+  }
+  function scheduleEncryptedSave(){
+    if(!unlockedKey || !state) return;
+    clearTimeout(draftTimer);
+    draftTimer = setTimeout(async ()=>{
+      try{
+        await saveEncryptedState();
+      }catch(e){
+        console.error(e);
+        showToast("Could not save encrypted data.");
+      }
+    }, 650);
+  }
+
+  async function setupJournal(password){
+    if(password.length < 8) throw new Error("Use at least 8 characters.");
+    const confirm = $("setupConfirm").value;
+    if(password !== confirm) throw new Error("Passwords do not match.");
+    const salt = crypto.getRandomValues(new Uint8Array(16));
+    const saltB64 = bytesToB64(salt);
+    const key = await deriveKey(password, saltB64, PBKDF2_ITERATIONS);
+    const verifier = await encryptJson(key, {ok:"quiet-journal-password-v1"});
+    const meta = {
+      version:APP_VERSION,
+      algorithm:"AES-256-GCM",
+      kdf:"PBKDF2-SHA-256",
+      iterations:PBKDF2_ITERATIONS,
+      salt:saltB64,
+      verifierIv:verifier.iv,
+      verifierCiphertext:verifier.ciphertext
+    };
+    const newState = defaultState();
+    newState.settings.theme = localStorage.getItem("quiet-journal-theme") || "light";
+    const data = await encryptJson(key,newState);
+    await dbPutMany([
+      ["meta",meta],
+      ["data",{version:APP_VERSION,savedAt:new Date().toISOString(),...data}]
+    ]);
+    unlockedKey = key;
+    state = newState;
+    unlockUi();
+    $("setupForm").reset();
+    renderAll();
+    startIdleTracking();
+    showToast("Your private journal is ready.");
+  }
+
+  function setLockView(hasJournal){
+    $("setupView").classList.toggle("hidden", hasJournal);
+    $("unlockView").classList.toggle("hidden", !hasJournal);
+  }
+
+  async function initialize(){
+    try{
+      db = await openDb();
+      const meta = await dbGet("meta");
+      setLockView(!!meta);
+      applyTheme();
+      $("entryDate").value = selectedDate;
+      $("reviewWeek").value = selectedDate;
+      renderPrompts();
+    }catch(e){
+      console.error(e);
+      showToast("IndexedDB is unavailable. This browser may be blocking local storage.");
+    }
+  }
+
+  function unlockUi(){
+    $("lockScreen").classList.add("hidden");
+    $("app").classList.add("ready");
+    applyTheme();
+    document.body.classList.add("unlocked");
+  }
+  function lockUi(){
+    $("app").classList.remove("ready");
+    $("lockScreen").classList.remove("hidden");
+    $("unlockPassword").value = "";
+    unlockedKey = null;
+    state = null;
+    clearTimeout(draftTimer);
+    stopIdleTracking();
+    const hasMeta = true;
+    setLockView(hasMeta);
+    activePage = "today";
+    document.querySelectorAll(".page").forEach(x=>x.classList.remove("active"));
+    $("todayPage").classList.add("active");
+    document.querySelectorAll(".nav-btn").forEach(x=>x.classList.remove("active"));
+    document.querySelector('[data-page="today"]').classList.add("active");
+    document.body.classList.remove("unlocked");
+  }
+  function lockApp(){
+    if(!unlockedKey) return;
+    lockUi();
+    showToast("Journal locked.");
+  }
+
+  function startIdleTracking(){
+    stopIdleTracking();
+    lastActivity = Date.now();
+    $("lockCountdown").textContent = `Locked in ${formatMs(AUTO_LOCK_MS)}`;
+    idleTimer = setTimeout(lockApp, AUTO_LOCK_MS);
+    idleTicker = setInterval(()=>{
+      if(Date.now() - lastActivity >= AUTO_LOCK_MS){ lockApp(); return; }
+      const remain = Math.max(0, AUTO_LOCK_MS - (Date.now() - lastActivity));
+      $("lockCountdown").textContent = `Locked in ${formatMs(remain)}`;
+    },1000);
+  }
+  function stopIdleTracking(){
+    clearTimeout(idleTimer);
+    clearInterval(idleTicker);
+    idleTimer = null; idleTicker = null;
+  }
+  function registerActivity(){
+    if(!unlockedKey) return;
+    lastActivity = Date.now();
+    clearTimeout(idleTimer);
+    idleTimer = setTimeout(lockApp, AUTO_LOCK_MS);
+  }
+  function formatMs(ms){
+    const total = Math.ceil(ms/1000);
+    const min = Math.floor(total/60);
+    const sec = total%60;
+    return `${min}:${String(sec).padStart(2,"0")}`;
+  }
+  // Count meaningful activity for the inactivity timer.
+  // Merely clicking/focusing a text field should NOT reset the timer.
+  // Typing, changing a control, or interacting with the app does.
+  document.addEventListener("keydown", (e) => {
+    if(!unlockedKey) return;
+    if(["Shift","Control","Alt","Meta","CapsLock","Tab"].includes(e.key)) return;
+    registerActivity();
+  }, {passive:true});
+
+  document.addEventListener("input", () => {
+    if(unlockedKey) registerActivity();
+  }, {passive:true});
+
+  // Do NOT use a global "change" listener here.
+  // Text fields fire "change" when they lose focus after being edited, which
+  // happens when the user clicks into another text box. That would incorrectly
+  // restart the inactivity timer. The global "input" listener above already
+  // treats actual typing/editing as activity.
+
+  document.addEventListener("click", (e) => {
+    if(!unlockedKey) return;
+    const target = e.target;
+    // A simple click/focus inside an editable field does not reset the timer.
+    if(target instanceof HTMLInputElement ||
+       target instanceof HTMLTextAreaElement ||
+       target instanceof HTMLSelectElement) return;
+    registerActivity();
+  }, {passive:true});
+
+  document.addEventListener("touchend", (e) => {
+    if(!unlockedKey) return;
+    const target = e.target;
+    if(target instanceof HTMLInputElement ||
+       target instanceof HTMLTextAreaElement ||
+       target instanceof HTMLSelectElement) return;
+    registerActivity();
+  }, {passive:true});
+
+  document.addEventListener("visibilitychange",()=>{
+    if(!document.hidden && unlockedKey) {
+      if(Date.now()-lastActivity >= AUTO_LOCK_MS) lockApp();
+      else registerActivity();
+    }
+  });
+
+  function getEntry(date){ return state?.entries?.[date] || null; }
+  function getDraft(date){ return state?.drafts?.[date] || null; }
+
+  function formPayload(){
+    return {
+      date:selectedDate,
+      happened:normalizeText($("happened").value),
+      learned:normalizeText($("learned").value),
+      plan:normalizeText($("plan").value),
+      mood:selectedMood ? Number(selectedMood) : null,
+      tags:tagsFromInput($("tags").value),
+      goalIds:[...$("goalLinks").selectedOptions].map(o=>o.value),
+      updatedAt:new Date().toISOString()
+    };
+  }
+  function hasUsefulContent(p){
+    return !!(p.happened || p.learned || p.plan || p.tags.length || p.mood || p.goalIds.length);
+  }
+  function loadDateForm(date){
+    selectedDate = date;
+    $("entryDate").value = date;
+    const entry = getEntry(date);
+    const draft = getDraft(date);
+    const source = entry || draft || {happened:"",learned:"",plan:"",mood:null,tags:[],goalIds:[]};
+    $("happened").value = source.happened || "";
+    $("learned").value = source.learned || "";
+    $("plan").value = source.plan || "";
+    $("tags").value = tagsToInput(source.tags);
+    selectedMood = source.mood || null;
+    updateMoodUI();
+    populateGoalLinks(source.goalIds || []);
+    $("entryState").textContent = entry ? "Saved entry" : (draft ? "Draft" : "New entry");
+    $("draftStatus").innerHTML = entry ? '<span class="status-dot"></span> Saved entry' : (draft ? '<span class="status-dot"></span> Draft restored' : '<span class="status-dot"></span> Ready');
+  }
+
+  function updateMoodUI(){
+    document.querySelectorAll(".mood-btn").forEach(btn=>{
+      btn.classList.toggle("selected", Number(btn.dataset.mood) === Number(selectedMood));
+    });
+  }
+  function populateGoalLinks(selected=[]){
+    const el = $("goalLinks");
+    const goals = state?.goals || [];
+    el.innerHTML = goals.length
+      ? goals.map(g=>`<option value="${escapeHtml(g.id)}">${escapeHtml(g.title)}${g.status==="done"?" ✓":""}</option>`).join("")
+      : '<option disabled>No goals yet</option>';
+    [...el.options].forEach(o=>o.selected = selected.includes(o.value));
+  }
+
+  function saveDraftFromForm(){
+    if(!state || !unlockedKey) return;
+    const p = formPayload();
+    if(!hasUsefulContent(p)){
+      if(state.drafts[selectedDate]) delete state.drafts[selectedDate];
+      $("draftStatus").innerHTML = '<span class="status-dot"></span> Ready';
+      scheduleEncryptedSave();
+      return;
+    }
+    state.drafts[selectedDate] = p;
+    $("draftStatus").innerHTML = '<span class="status-dot"></span> Draft saved securely';
+    scheduleEncryptedSave();
+  }
+
+  async function saveEntry(){
+    const p = formPayload();
+    if(!hasUsefulContent(p)){
+      showToast("Add something to the entry before saving.");
+      return;
+    }
+    state.entries[selectedDate] = p;
+    if(state.drafts[selectedDate]) delete state.drafts[selectedDate];
+    await saveEncryptedState();
+    $("entryState").textContent = "Saved entry";
+    $("draftStatus").innerHTML = '<span class="status-dot"></span> Saved just now';
+    renderSidebarStats();
+    renderCalendar();
+    renderEntriesList();
+    renderGoals();
+    renderRecap();
+    showToast("Entry saved.");
+  }
+
+  function clearForm(){
+    const existing = getEntry(selectedDate);
+    if(existing){
+      loadDateForm(selectedDate);
+      showToast("Saved entry restored.");
+      return;
+    }
+    if(confirm("Clear the current draft?")) {
+      delete state.drafts[selectedDate];
+      loadDateForm(selectedDate);
+      scheduleEncryptedSave();
+      showToast("Draft cleared.");
+    }
+  }
+
+  function renderSidebarStats(){
+    const entries = Object.values(state.entries || {});
+    $("statEntries").textContent = entries.length;
+    const streak = calculateStreak(Object.keys(state.entries || {}).sort());
+    $("statStreak").textContent = `${streak.current} days`;
+    const moods = entries.map(e=>Number(e.mood)).filter(Boolean);
+    $("statMood").textContent = moods.length ? (moods.reduce((a,b)=>a+b,0)/moods.length).toFixed(1) : "—";
+  }
+
+  const PROMPTS = [
+    "What did you do today that your future self will thank you for?",
+    "What changed your mind or made you think differently today?",
+    "What was harder than expected, and why?",
+    "What small win would be easy to overlook?",
+    "What do you want to remember about today six months from now?"
+  ];
+  function renderPrompts(){
+    const idx = new Date().getDate() % PROMPTS.length;
+    $("dailyPrompt").textContent = PROMPTS[idx];
+  }
+
+  function renderCalendar(){
+    const year = calendarMonth.getFullYear();
+    const month = calendarMonth.getMonth();
+    $("calendarTitle").textContent = calendarMonth.toLocaleDateString(undefined,{month:"long",year:"numeric"});
+    const first = new Date(year,month,1);
+    const start = new Date(year,month,1);
+    const day = start.getDay();
+    const offset = day === 0 ? 6 : day - 1;
+    start.setDate(1-offset);
+    let html = '<div class="cal-head">';
+    ["Mon","Tue","Wed","Thu","Fri","Sat","Sun"].forEach(d=>html+=`<div>${d}</div>`);
+    html += '</div><div class="cal-grid">';
+    for(let i=0;i<42;i++){
+      const d = addDays(start,i);
+      const ds = localDateString(d);
+      const inMonth = d.getMonth()===month;
+      const isToday = ds===localDateString(new Date());
+      const hasEntry = !!state.entries[ds];
+      html += `<div class="cal-cell ${inMonth?"":"other"} ${isToday?"today":""}">
+        <button type="button" class="day-num" data-date="${ds}">${d.getDate()}</button>
+        ${hasEntry?'<span class="entry-dot" title="Entry saved"></span>':""}
+      </div>`;
+    }
+    html += '</div>';
+    $("calendar").innerHTML = html;
+  }
+
+  function entryMatches(e, filters){
+    const text = [e.happened,e.learned,e.plan,(e.tags||[]).join(" ")].join(" ").toLowerCase();
+    if(filters.q && !text.includes(filters.q.toLowerCase())) return false;
+    if(filters.tag && !(e.tags||[]).includes(filters.tag.toLowerCase())) return false;
+    if(filters.mood && Number(e.mood)!==Number(filters.mood)) return false;
+    if(filters.from && e.date < filters.from) return false;
+    if(filters.to && e.date > filters.to) return false;
+    return true;
+  }
+  function getFilteredEntries(){
+    const filters = {
+      q:$("searchInput").value.trim(),
+      tag:$("tagFilter").value.trim().toLowerCase(),
+      mood:$("moodFilter").value,
+      from:$("fromDate").value,
+      to:$("toDate").value
+    };
+    return Object.values(state.entries || {}).filter(e=>entryMatches(e,filters)).sort((a,b)=>b.date.localeCompare(a.date));
+  }
+  function renderEntriesList(){
+    const list = getFilteredEntries();
+    $("resultCount").textContent = String(list.length);
+    if(!list.length){
+      $("entriesList").innerHTML = '<div class="empty">No entries match those filters.</div>';
+      return;
+    }
+    $("entriesList").innerHTML = list.map(e=>{
+      const preview = (e.happened || e.learned || e.plan || "").replace(/\s+/g," ").slice(0,220);
+      const tags = (e.tags||[]).map(t=>`<span class="pill">${escapeHtml(t)}</span>`).join("");
+      return `<article class="entry-item">
+        <div class="entry-top">
+          <div><div class="entry-date">${escapeHtml(fmtDate(e.date))}</div><div class="entry-preview">${escapeHtml(preview || "No text")}</div></div>
+          <div class="meta-row">${e.mood?`<span class="pill accent">Mood ${e.mood}/5</span>`:""}${tags}</div>
+        </div>
+        <div class="btn-row" style="margin-top:10px">
+          <button class="btn small ghost open-entry" type="button" data-date="${e.date}">Open</button>
+          <button class="btn small danger delete-entry" type="button" data-date="${e.date}">Delete</button>
+        </div>
+      </article>`;
+    }).join("");
+  }
+
+  function calculateStreak(dates){
+    if(!dates.length) return {current:0,longest:0};
+    const set = new Set(dates);
+    const sorted = [...set].sort();
+    let longest = 1, run = 1;
+    for(let i=1;i<sorted.length;i++){
+      const prev = parseLocalDate(sorted[i-1]);
+      const cur = parseLocalDate(sorted[i]);
+      const diff = Math.round((cur-prev)/86400000);
+      if(diff===1){run++; longest=Math.max(longest,run);}
+      else run=1;
+    }
+    let current = 1;
+    let cursor = parseLocalDate(sorted[sorted.length-1]);
+    while(set.has(localDateString(addDays(cursor,-1)))){
+      current++;
+      cursor = addDays(cursor,-1);
+    }
+    return {current,longest};
+  }
+
+  function filteredRecapEntries(range){
+    return Object.values(state.entries||{}).filter(e=>e.date>=range.from && e.date<=range.to).sort((a,b)=>a.date.localeCompare(b.date));
+  }
+
+  function currentRecapRange(){
+    const type = $("recapPeriod").value;
+    if(type==="monthly"){
+      const ym = $("recapMonth").value || localDateString(new Date()).slice(0,7);
+      const [y,m] = ym.split("-").map(Number);
+      const from = `${y}-${String(m).padStart(2,"0")}-01`;
+      const toD = new Date(y,m,0);
+      return {from,to:localDateString(toD),label:toD.toLocaleDateString(undefined,{month:"long",year:"numeric"})};
+    }
+    if(type==="yearly"){
+      const y = Number($("recapYear").value) || new Date().getFullYear();
+      return {from:`${y}-01-01`,to:`${y}-12-31`,label:String(y)};
+    }
+    const from = $("recapFrom").value || localDateString(new Date());
+    const to = $("recapTo").value || from;
+    return {from:from<=to?from:to,to:from<=to?to:from,label:`${fmtDate(from)} – ${fmtDate(to)}`};
+  }
+
+  function renderTagStats(entries){
+    const counts = {};
+    entries.forEach(e=>(e.tags||[]).forEach(t=>counts[t]=(counts[t]||0)+1));
+    const top = Object.entries(counts).sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0])).slice(0,8);
+    $("tagStats").innerHTML = top.length
+      ? top.map(([t,n])=>`<div class="setting-row" style="padding:9px 0"><span>#${escapeHtml(t)}</span><strong>${n}</strong></div>`).join("")
+      : '<div class="empty">No tags in this period.</div>';
+  }
+
+  function resizeCanvas(canvas){
+    const ratio = window.devicePixelRatio || 1;
+    const rect = canvas.getBoundingClientRect();
+    const w = Math.max(280,Math.floor(rect.width));
+    const h = Math.max(180,Math.floor(rect.height));
+    canvas.width = w*ratio;
+    canvas.height = h*ratio;
+    const ctx = canvas.getContext("2d");
+    ctx.setTransform(ratio,0,0,ratio,0,0);
+    return {ctx,w,h};
+  }
+
+  function drawMoodChart(entries){
+    const canvas = $("moodChart");
+    const {ctx,w,h} = resizeCanvas(canvas);
+    ctx.clearRect(0,0,w,h);
+    ctx.font = "12px system-ui";
+    ctx.fillStyle = getComputedStyle(document.documentElement).getPropertyValue("--muted");
+    ctx.strokeStyle = getComputedStyle(document.documentElement).getPropertyValue("--line");
+    const pad = {l:34,r:14,t:12,b:28};
+    for(let i=1;i<=5;i++){
+      const y = pad.t + (5-i)*(h-pad.t-pad.b)/4;
+      ctx.beginPath();ctx.moveTo(pad.l,y);ctx.lineTo(w-pad.r,y);ctx.stroke();
+      ctx.fillText(String(i),8,y+4);
+    }
+    if(!entries.some(e=>e.mood)) {
+      ctx.fillText("No mood data in this period.",pad.l,h/2);
+      return;
+    }
+    const points = entries.filter(e=>e.mood).map(e=>({x:e.date,y:Number(e.mood)}));
+    const xStep = points.length===1 ? 0 : (w-pad.l-pad.r)/(points.length-1);
+    ctx.strokeStyle = getComputedStyle(document.documentElement).getPropertyValue("--accent");
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    points.forEach((p,i)=>{
+      const x = points.length===1 ? (w+pad.l-pad.r)/2 : pad.l+i*xStep;
+      const y = pad.t + (5-p.y)*(h-pad.t-pad.b)/4;
+      if(i===0)ctx.moveTo(x,y); else ctx.lineTo(x,y);
+    });
+    ctx.stroke();
+    ctx.fillStyle = getComputedStyle(document.documentElement).getPropertyValue("--accent");
+    points.forEach((p,i)=>{
+      const x = points.length===1 ? (w+pad.l-pad.r)/2 : pad.l+i*xStep;
+      const y = pad.t + (5-p.y)*(h-pad.t-pad.b)/4;
+      ctx.beginPath();ctx.arc(x,y,4,0,Math.PI*2);ctx.fill();
+    });
+    ctx.fillStyle = getComputedStyle(document.documentElement).getPropertyValue("--muted");
+    const labelIdx = points.length<=6 ? points.map((_,i)=>i) : [0,Math.floor(points.length/2),points.length-1];
+    labelIdx.forEach(i=>{
+      const x = points.length===1 ? (w+pad.l-pad.r)/2 : pad.l+i*xStep;
+      const label = fmtDate(points[i].x,{month:"short",day:"numeric"});
+      ctx.fillText(label,Math.max(pad.l,x-22),h-8);
+    });
+  }
+
+  function goalProgress(goal, entriesForPeriod=null){
+    const list = Object.values(state.entries||{}).filter(e=>(e.goalIds||[]).includes(goal.id));
+    const chosen = entriesForPeriod ? list.filter(e=>entriesForPeriod.some(p=>p.date===e.date)) : list;
+    const total = list.length;
+    const p = goal.status === "done" ? 100 : goal.status === "in progress" ? 50 : 0;
+    return {total,period:chosen.length,percent:p};
+  }
+
+  function renderGoals(){
+    const goals = state.goals || [];
+    $("goalCount").textContent = String(goals.length);
+    if(!goals.length){
+      $("goalsList").innerHTML = '<div class="empty">No goals yet.</div>';
+      $("goalSnapshot").innerHTML = '<div class="empty">Add a goal to start tracking progress.</div>';
+      populateGoalLinks([]);
+      return;
+    }
+    $("goalsList").innerHTML = goals.map(g=>{
+      const prog = goalProgress(g);
+      return `<div class="goal-card">
+        <div class="entry-top">
+          <div><strong>${escapeHtml(g.title)}</strong><div class="subtle">${g.deadline?`Due ${escapeHtml(fmtDate(g.deadline))}`:"No deadline"}</div></div>
+          <span class="pill accent">${escapeHtml(g.status)}</span>
+        </div>
+        <div class="goal-bar"><div style="width:${prog.percent}%"></div></div>
+        <div class="entry-top tiny muted">
+          <span>${prog.total} linked entr${prog.total===1?"y":"ies"}</span>
+          <span>${prog.percent}%</span>
+        </div>
+        <div class="goal-actions" style="margin-top:10px">
+          <button class="btn small ghost goal-edit" data-id="${g.id}" type="button">Edit</button>
+          <button class="btn small ghost goal-open" data-id="${g.id}" type="button">View entries</button>
+          <button class="btn small danger goal-delete" data-id="${g.id}" type="button">Delete</button>
+        </div>
+      </div>`;
+    }).join("");
+
+    const snap = [...goals].sort((a,b)=>statusRank(a.status)-statusRank(b.status)).slice(0,5);
+    $("goalSnapshot").innerHTML = snap.map(g=>{
+      const p=goalProgress(g);
+      return `<div style="margin-bottom:15px"><div class="entry-top"><strong>${escapeHtml(g.title)}</strong><span class="pill">${escapeHtml(g.status)}</span></div><div class="goal-bar"><div style="width:${p.percent}%"></div></div><div class="tiny muted">${p.total} linked entries${g.deadline?` • due ${escapeHtml(fmtDate(g.deadline))}`:""}</div></div>`;
+    }).join("");
+    populateGoalLinks([...(getEntry(selectedDate)?.goalIds || getDraft(selectedDate)?.goalIds || [])]);
+  }
+  function statusRank(s){return s==="in progress"?1:s==="not started"?2:3}
+
+  function renderRecap(){
+    recapPeriod = currentRecapRange();
+    const entries = filteredRecapEntries(recapPeriod);
+    $("recapEntries").textContent = entries.length;
+    const streak = calculateStreak(entries.map(e=>e.date));
+    $("recapStreak").textContent = streak.longest;
+    const moods = entries.map(e=>Number(e.mood)).filter(Boolean);
+    $("recapMood").textContent = moods.length ? (moods.reduce((a,b)=>a+b,0)/moods.length).toFixed(1) : "—";
+    $("recapGoals").textContent = (state.goals||[]).filter(g=>g.status!=="done").length;
+    $("recapRangeLabel").textContent = recapPeriod.label;
+    renderTagStats(entries);
+    drawMoodChart(entries);
+    const learned = entries.flatMap(e=>{
+      const parts = String(e.learned||"").split(/\n+/).map(x=>x.trim()).filter(Boolean);
+      return parts.map(p=>({date:e.date,text:p}));
+    });
+    $("learnedList").innerHTML = learned.length
+      ? learned.map(x=>`<li>${escapeHtml(x.text)} <span class="tiny muted">(${escapeHtml(fmtDate(x.date,{month:"short",day:"numeric",year:"numeric"}))})</span></li>`).join("")
+      : '<li class="muted">No learning notes in this period.</li>';
+
+    const active = state.goals||[];
+    $("recapGoalProgress").innerHTML = active.length ? active.map(g=>{
+      const p=goalProgress(g,entries);
+      return `<div class="goal-card"><div class="entry-top"><strong>${escapeHtml(g.title)}</strong><span class="pill">${escapeHtml(g.status)}</span></div><div class="goal-bar"><div style="width:${p.percent}%"></div></div><div class="tiny muted">${p.period} linked entr${p.period===1?"y":"ies"} in this period • ${p.total} total</div></div>`;
+    }).join("") : '<div class="empty">No goals.</div>';
+  }
+
+  function buildSummary(){
+    const range = currentRecapRange();
+    const entries = filteredRecapEntries(range);
+    const streak=calculateStreak(entries.map(e=>e.date));
+    const moods=entries.map(e=>Number(e.mood)).filter(Boolean);
+    const avg=moods.length?(moods.reduce((a,b)=>a+b,0)/moods.length).toFixed(1):"—";
+    const tags={};
+    entries.forEach(e=>(e.tags||[]).forEach(t=>tags[t]=(tags[t]||0)+1));
+    const topTags=Object.entries(tags).sort((a,b)=>b[1]-a[1]).slice(0,5).map(x=>`#${x[0]}`);
+    const wins=entries.map(e=>e.happened).filter(Boolean).flatMap(t=>String(t).split(/[.\n]+/).map(s=>s.trim()).filter(Boolean)).slice(0,5);
+    const lessons=entries.map(e=>e.learned).filter(Boolean).flatMap(t=>String(t).split(/\n+/).map(s=>s.trim()).filter(Boolean)).slice(0,8);
+    const plans=entries.map(e=>e.plan).filter(Boolean).flatMap(t=>String(t).split(/\n+/).map(s=>s.trim()).filter(Boolean)).slice(-5);
+
+    let text = `Period: ${range.label}\n\n`;
+    text += `You wrote ${entries.length} ${entries.length===1?"entry":"entries"} in this period. `;
+    text += `Your longest consecutive writing streak inside the period was ${streak.longest} ${streak.longest===1?"day":"days"}`;
+    if(streak.current>1) text += `, with ${streak.current} consecutive days at the end`;
+    text += `. `;
+    text += moods.length ? `Average recorded mood was ${avg}/5. ` : "";
+    text += topTags.length ? `Frequent themes: ${topTags.join(", ")}.` : "";
+    text += `\n\nHIGHLIGHTS\n`;
+    text += wins.length ? wins.map(x=>`• ${x}`).join("\n") : "• No highlight notes were captured.";
+    text += `\n\nLEARNINGS\n`;
+    text += lessons.length ? lessons.map(x=>`• ${x}`).join("\n") : "• No learning notes were captured.";
+    text += `\n\nNEXT STEPS\n`;
+    text += plans.length ? plans.map(x=>`• ${x}`).join("\n") : "• No plans for tomorrow were captured.";
+    $("summaryBody").textContent = text;
+    renderRecap();
+    showToast("Summary generated locally.");
+  }
+
+  function updateRecapControls(){
+    const type=$("recapPeriod").value;
+    $("recapMonthWrap").classList.toggle("hidden",type!=="monthly");
+    $("recapYearWrap").classList.toggle("hidden",type!=="yearly");
+    $("recapCustomWrap").classList.toggle("hidden",type!=="custom");
+    renderRecap();
+  }
+
+  function renderWeeklyReview(){
+    const weekStart = startOfWeek(parseLocalDate($("reviewWeek").value || selectedDate));
+    const key = localDateString(weekStart);
+    const weekEnd = localDateString(addDays(weekStart,6));
+    $("weekLabel").textContent = `${fmtDate(key,{month:"short",day:"numeric"})} – ${fmtDate(weekEnd,{month:"short",day:"numeric"})}`;
+    const review=state.weeklyReviews[key]||{working:"",change:""};
+    $("workingReview").value=review.working||"";
+    $("changeReview").value=review.change||"";
+  }
+  async function saveWeeklyReview(){
+    const weekStart=startOfWeek(parseLocalDate($("reviewWeek").value || selectedDate));
+    const key=localDateString(weekStart);
+    state.weeklyReviews[key]={
+      weekStart:key,
+      working:normalizeText($("workingReview").value),
+      change:normalizeText($("changeReview").value),
+      updatedAt:new Date().toISOString()
+    };
+    await saveEncryptedState();
+    $("weeklySaveStatus").textContent="Weekly review saved securely.";
+    showToast("Weekly review saved.");
+  }
+
+  function showPage(page){
+    activePage=page;
+    document.querySelectorAll(".page").forEach(x=>x.classList.toggle("active",x.id===`${page}Page`));
+    document.querySelectorAll(".nav-btn").forEach(x=>x.classList.toggle("active",x.dataset.page===page));
+    if(page==="entries"){renderCalendar();renderEntriesList();}
+    if(page==="goals")renderGoals();
+    if(page==="recap"){renderRecap();renderWeeklyReview();}
+    if(page==="settings")applyTheme();
+  }
+
+  function openGoalDialog(goal=null){
+    $("goalDialogTitle").textContent=goal?"Edit goal":"Add goal";
+    $("goalId").value=goal?.id||"";
+    $("goalTitle").value=goal?.title||"";
+    $("goalDeadline").value=goal?.deadline||"";
+    $("goalStatus").value=goal?.status||"not started";
+    $("goalDialog").showModal();
+  }
+  async function submitGoal(){
+    const title=normalizeText($("goalTitle").value);
+    if(!title){showToast("Add a goal title.");return;}
+    const id=$("goalId").value;
+    if(id){
+      const g=state.goals.find(x=>x.id===id);
+      if(g){g.title=title;g.deadline=$("goalDeadline").value||"";g.status=$("goalStatus").value;}
+    }else{
+      state.goals.push({
+        id:uid("goal"),title,deadline:$("goalDeadline").value||"",status:$("goalStatus").value,
+        createdAt:new Date().toISOString()
+      });
+    }
+    $("goalDialog").close();
+    await saveEncryptedState();
+    renderGoals();
+    loadDateForm(selectedDate);
+    showToast("Goal saved.");
+  }
+
+  async function deleteGoal(id){
+    const g=state.goals.find(x=>x.id===id);
+    if(!g) return;
+    if(!confirm(`Delete “${g.title}”? Linked entries will remain, but the goal link will be removed.`)) return;
+    state.goals=state.goals.filter(x=>x.id!==id);
+    Object.values(state.entries).forEach(e=>e.goalIds=(e.goalIds||[]).filter(x=>x!==id));
+    Object.values(state.drafts).forEach(e=>e.goalIds=(e.goalIds||[]).filter(x=>x!==id));
+    await saveEncryptedState();
+    renderGoals();renderEntriesList();loadDateForm(selectedDate);
+    showToast("Goal deleted.");
+  }
+
+  function openGoalEntries(id){
+    const goal=state.goals.find(g=>g.id===id);
+    if(!goal)return;
+    $("searchInput").value="";
+    $("tagFilter").value="";
+    $("moodFilter").value="";
+    $("fromDate").value="";
+    $("toDate").value="";
+    showPage("entries");
+    $("calendarMode").classList.add("hidden");
+    $("listMode").classList.remove("hidden");
+    document.querySelectorAll(".segmented button").forEach(b=>b.classList.remove("active"));
+    $("listViewBtn").classList.add("active");
+    const list=Object.values(state.entries).filter(e=>(e.goalIds||[]).includes(id)).sort((a,b)=>b.date.localeCompare(a.date));
+    $("resultCount").textContent=String(list.length);
+    $("entriesList").innerHTML=list.length?list.map(e=>`<article class="entry-item"><div class="entry-top"><div><div class="entry-date">${escapeHtml(fmtDate(e.date))}</div><div class="entry-preview">${escapeHtml((e.happened||e.learned||e.plan||"").slice(0,220))}</div></div><span class="pill accent">${goal.title?escapeHtml(goal.title):"Goal"}</span></div><div class="btn-row" style="margin-top:10px"><button class="btn small ghost open-entry" type="button" data-date="${e.date}">Open</button></div></article>`).join(""):'<div class="empty">No linked entries yet.</div>';
+  }
+
+  async function deleteEntry(date){
+    const e=state.entries[date];
+    if(!e)return;
+    if(!confirm(`Delete the entry for ${fmtDate(date)}? This cannot be undone.`)) return;
+    delete state.entries[date];
+    delete state.drafts[date];
+    await saveEncryptedState();
+    renderEntriesList();renderCalendar();renderSidebarStats();renderGoals();renderRecap();
+    if(selectedDate===date) loadDateForm(date);
+    showToast("Entry deleted.");
+  }
+
+  function downloadText(filename,text,mime="text/plain"){
+    const blob=new Blob([text],{type:mime});
+    const a=document.createElement("a");
+    a.href=URL.createObjectURL(blob);
+    a.download=filename;
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000);
+  }
+
+  async function exportBackup(){
+    const meta=await dbGet("meta");
+    const data=await dbGet("data");
+    if(!meta || !data){showToast("No encrypted journal found.");return;}
+    const backup={
+      type:"quiet-journal-backup",
+      version:APP_VERSION,
+      createdAt:new Date().toISOString(),
+      note:"Encrypted backup. Requires the original journal password.",
+      meta,
+      data
+    };
+    const name=`quiet-journal-backup-${localDateString(new Date())}.json`;
+    downloadText(name,JSON.stringify(backup,null,2),"application/json");
+    showToast("Encrypted backup exported.");
+  }
+
+  async function importBackupFile(file){
+    if(!file) return;
+    try{
+      const parsed=JSON.parse(await file.text());
+      if(parsed?.type!=="quiet-journal-backup" || !parsed.meta || !parsed.data) throw new Error("Not a valid Quiet Journal backup.");
+      if(parsed.version!==APP_VERSION) throw new Error("Unsupported backup version.");
+
+      const password=prompt("Enter the password used when this backup was created:");
+      if(password===null) return;
+      const key=await verifyAndDecrypt(parsed.meta,password);
+      const importedState=await decryptJson(key,parsed.data);
+      if(!importedState || typeof importedState!=="object" || !importedState.entries || !importedState.goals) throw new Error("Backup contents are invalid.");
+
+      if(unlockedKey){
+        if(!confirm("Importing will replace the current journal on this device. Continue?")) return;
+      }
+      await dbPutMany([["meta",parsed.meta],["data",parsed.data]]);
+      unlockedKey=key;
+      state=importedState;
+      $("backupFileInput").value="";
+      unlockUi();
+      renderAll();
+      startIdleTracking();
+      showToast("Encrypted backup imported.");
+    }catch(e){
+      console.error(e);
+      showToast(e.message==="Incorrect password."?"Incorrect backup password.":`Import failed: ${e.message}`);
+    }
+  }
+
+  async function changePassword(){
+    const p=$("newPassword").value;
+    const c=$("newPasswordConfirm").value;
+    if(p.length<8){showToast("Use at least 8 characters.");return;}
+    if(p!==c){showToast("New passwords do not match.");return;}
+    const salt=crypto.getRandomValues(new Uint8Array(16));
+    const saltB64=bytesToB64(salt);
+    try{
+      const newKey=await deriveKey(p,saltB64,PBKDF2_ITERATIONS);
+      const verifier=await encryptJson(newKey,{ok:"quiet-journal-password-v1"});
+      const newMeta={
+        version:APP_VERSION,algorithm:"AES-256-GCM",kdf:"PBKDF2-SHA-256",iterations:PBKDF2_ITERATIONS,
+        salt:saltB64,verifierIv:verifier.iv,verifierCiphertext:verifier.ciphertext
+      };
+      const newData=await encryptJson(newKey,state);
+      await dbPutMany([["meta",newMeta],["data",{version:APP_VERSION,savedAt:new Date().toISOString(),...newData}]]);
+      unlockedKey=newKey;
+      $("passwordDialog").close();
+      $("passwordForm").reset();
+      showToast("Password changed and journal re-encrypted.");
+    }catch(e){
+      console.error(e);
+      showToast("Password change failed.");
+    }
+  }
+
+  function renderAll(){
+    applyTheme();
+    loadDateForm(selectedDate);
+    renderSidebarStats();
+    renderCalendar();
+    renderEntriesList();
+    renderGoals();
+    renderRecap();
+    renderWeeklyReview();
+    const now = new Date();
+    $("recapMonth").value = `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,"0")}`;
+    $("recapYear").value = now.getFullYear();
+    $("recapFrom").value = `${now.getFullYear()}-01-01`;
+    $("recapTo").value = localDateString(now);
+    recapPeriod=currentRecapRange();
+  }
+
+  // Forms and navigation
+  $("setupForm").addEventListener("submit",async e=>{
+    e.preventDefault();
+    try{ await setupJournal($("setupPassword").value); }
+    catch(err){ showToast(err.message); }
+  });
+  $("unlockForm").addEventListener("submit",async e=>{
+    e.preventDefault();
+    try{
+      const meta=await dbGet("meta");
+      if(!meta) throw new Error("Journal setup not found.");
+      const key=await verifyAndDecrypt(meta,$("unlockPassword").value);
+      const data=await dbGet("data");
+      state=data?await decryptJson(key,data):defaultState();
+      unlockedKey=key;
+      unlockUi();
+      renderAll();
+      startIdleTracking();
+      $("unlockPassword").value="";
+      showToast("Journal unlocked.");
+    }catch(err){ showToast(err.message); }
+  });
+
+  document.querySelectorAll(".nav-btn").forEach(btn=>btn.addEventListener("click",()=>showPage(btn.dataset.page)));
+
+  $("themeQuickToggle").addEventListener("click",toggleTheme);
+  $("themeSwitch").addEventListener("change",toggleTheme);
+  $("lockNowBtn").addEventListener("click",lockApp);
+  $("settingsLockBtn").addEventListener("click",lockApp);
+
+  $("entryDate").addEventListener("change",()=>{loadDateForm($("entryDate").value||localDateString(new Date()));});
+  $("moodRow").addEventListener("click",e=>{
+    const btn=e.target.closest(".mood-btn"); if(!btn)return;
+    selectedMood=Number(btn.dataset.mood); updateMoodUI(); saveDraftFromForm();
+  });
+  ["happened","learned","plan","tags","goalLinks"].forEach(id=>{
+    $(id).addEventListener("input",()=>saveDraftFromForm());
+    $(id).addEventListener("change",()=>saveDraftFromForm());
+  });
+  $("saveEntryBtn").addEventListener("click",saveEntry);
+  $("clearFormBtn").addEventListener("click",clearForm);
+  $("usePromptBtn").addEventListener("click",()=>{
+    if(!$("learned").value.trim()) $("learned").value=$("dailyPrompt").textContent + " ";
+    $("learned").focus(); saveDraftFromForm();
+  });
+
+  $("calendarViewBtn").addEventListener("click",()=>{
+    $("calendarMode").classList.remove("hidden");$("listMode").classList.add("hidden");
+    $("calendarViewBtn").classList.add("active");$("listViewBtn").classList.remove("active");
+    renderCalendar();
+  });
+  $("listViewBtn").addEventListener("click",()=>{
+    $("calendarMode").classList.add("hidden");$("listMode").classList.remove("hidden");
+    $("listViewBtn").classList.add("active");$("calendarViewBtn").classList.remove("active");
+    renderEntriesList();
+  });
+  $("prevMonthBtn").addEventListener("click",()=>{calendarMonth=new Date(calendarMonth.getFullYear(),calendarMonth.getMonth()-1,1);renderCalendar();});
+  $("nextMonthBtn").addEventListener("click",()=>{calendarMonth=new Date(calendarMonth.getFullYear(),calendarMonth.getMonth()+1,1);renderCalendar();});
+  $("todayMonthBtn").addEventListener("click",()=>{calendarMonth=new Date(new Date().getFullYear(),new Date().getMonth(),1);renderCalendar();});
+  $("calendar").addEventListener("click",e=>{
+    const b=e.target.closest("[data-date]"); if(!b)return;
+    selectedDate=b.dataset.date;
+    showPage("today"); loadDateForm(selectedDate);
+  });
+
+  ["searchInput","tagFilter","moodFilter","fromDate","toDate"].forEach(id=>{
+    $(id).addEventListener("input",renderEntriesList);
+    $(id).addEventListener("change",renderEntriesList);
+  });
+  $("entriesList").addEventListener("click",e=>{
+    const open=e.target.closest(".open-entry"); if(open){selectedDate=open.dataset.date;showPage("today");loadDateForm(selectedDate);return;}
+    const del=e.target.closest(".delete-entry"); if(del) deleteEntry(del.dataset.date);
+  });
+
+  $("newGoalBtn").addEventListener("click",()=>openGoalDialog());
+  $("saveGoalBtn").addEventListener("click",e=>{ e.preventDefault(); submitGoal(); });
+  $("goalsList").addEventListener("click",e=>{
+    const edit=e.target.closest(".goal-edit"); if(edit){openGoalDialog(state.goals.find(g=>g.id===edit.dataset.id));return;}
+    const del=e.target.closest(".goal-delete"); if(del){deleteGoal(del.dataset.id);return;}
+    const open=e.target.closest(".goal-open"); if(open)openGoalEntries(open.dataset.id);
+  });
+
+  $("recapPeriod").addEventListener("change",updateRecapControls);
+  ["recapMonth","recapYear","recapFrom","recapTo"].forEach(id=>$(id).addEventListener("change",renderRecap));
+  $("generateSummaryBtn").addEventListener("click",buildSummary);
+  $("printRecapBtn").addEventListener("click",()=>{renderRecap();window.print();});
+  $("reviewWeek").addEventListener("change",renderWeeklyReview);
+  let weeklyTimer=null;
+  ["workingReview","changeReview"].forEach(id=>{
+    $(id).addEventListener("input",()=>{
+      clearTimeout(weeklyTimer);
+      $("weeklySaveStatus").textContent="Saving securely…";
+      weeklyTimer=setTimeout(saveWeeklyReview,900);
+    });
+  });
+  $("saveWeeklyBtn").addEventListener("click",saveWeeklyReview);
+
+  $("changePasswordBtn").addEventListener("click",()=>{
+    $("passwordForm").reset();
+    $("passwordDialog").showModal();
+  });
+  $("confirmChangePasswordBtn").addEventListener("click",e=>{e.preventDefault();changePassword();});
+  $("exportBackupBtn").addEventListener("click",exportBackup);
+  $("importBackupBtn").addEventListener("click",()=>$("backupFileInput").click());
+  $("setupImportBtn").addEventListener("click",()=>$("backupFileInput").click());
+  $("unlockImportBtn").addEventListener("click",()=>$("backupFileInput").click());
+  $("backupFileInput").addEventListener("change",()=>importBackupFile($("backupFileInput").files[0]));
+
+  window.addEventListener("resize",()=>{if(activePage==="recap"&&unlockedKey)drawMoodChart(filteredRecapEntries(currentRecapRange()));});
+  window.addEventListener("beforeunload",()=>clearTimeout(draftTimer));
+
+  initialize();
+})();
+</script>
+</body>
+</html>
