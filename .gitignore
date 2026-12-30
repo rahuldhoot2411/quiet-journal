@@ -1,0 +1,5 @@
+quiet-journal-backup*.json
+*.pdf
+.env*
+Thumbs.db
+.DS_Store
